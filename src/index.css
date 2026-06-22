@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  h1, h2, h3 {
+    @apply font-display font-bold tracking-tightest text-graphite;
+  }
+  body {
+    @apply font-body text-graphite bg-cream antialiased;
+  }
+  ::selection {
+    background: #e8442a;
+    color: #f4f1ea;
+  }
+  /* respect reduced-motion — see PRD §8 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* blueprint grid backdrop for the hero — from the prototype */
+  .hero-grid {
+    background-image:
+      linear-gradient(rgba(232, 68, 42, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232, 68, 42, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* rising ember particles (decorative) */
+  .ember-particle {
+    position: absolute;
+    bottom: -10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #e8442a;
+    filter: blur(0.5px);
+    opacity: 0;
+    animation: phx-rise 11s linear infinite;
+  }
+
+  /* self-drawing schematic — PRD §5.6 / §8 */
+  .schematic-path {
+    fill: none;
+    stroke: #17150f;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+  }
+  .schematic-draw {
+    animation: phx-draw 1.2s ease forwards;
+    animation-delay: var(--delay, 0s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .schematic-path {
+      stroke-dashoffset: 0 !important;
+      animation: none !important;
+    }
+  }
+  .schematic-label {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    fill: #6e675a;
+  }
+
+  /* live schematic — colour + flow effects layered on top once drawn */
+  .schematic-live {
+    opacity: 0;
+    animation: phx-fadein 0.7s ease forwards;
+    animation-delay: 2.6s;
+  }
+  .schematic-flow {
+    fill: none;
+    stroke: #e8442a;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 7 21;
+    animation: phx-flow 1s linear infinite;
+  }
+  .schematic-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: phx-spin 2.2s linear infinite;
+  }
+  .schematic-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: phx-node-pulse 2.2s ease-in-out infinite;
+  }
+  .schematic-drop {
+    transform-box: fill-box;
+    animation: phx-drop 1.7s ease-in infinite;
+  }
+  .schematic-wave {
+    animation: phx-wave 3.2s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .schematic-live { opacity: 1; animation: none !important; }
+    .schematic-flow, .schematic-spin, .schematic-pulse,
+    .schematic-drop, .schematic-wave { animation: none !important; }
+  }
+
+  /* blueprint / engineering-drawing view */
+  .blueprint-label {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    fill: #cbc3b2;
+  }
+  .blueprint-label.dim { fill: #8f887a; }
+  .blueprint-label.strong { fill: #ece6d8; font-weight: 700; }
+  .blueprint-line {
+    fill: none;
+    stroke: #d9d2c2;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .blueprint-thin { fill: none; stroke: rgba(217, 210, 194, 0.45); stroke-width: 1; }
+  .blueprint-ember { stroke: #e8442a; }
+  .blueprint-dash {
+    stroke-dasharray: 7 20;
+    animation: phx-flow 1s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blueprint-dash { animation: none !important; }
+  }
+}
+
+@keyframes phx-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  8% { opacity: 0.75; }
+  60% { opacity: 0.4; }
+  100% { transform: translateY(-760px) scale(0.55); opacity: 0; }
+}
+@keyframes phx-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes phx-fadein {
+  to { opacity: 1; }
+}
+@keyframes phx-flow {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes phx-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes phx-node-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.4); }
+}
+@keyframes phx-drop {
+  0% { transform: translateY(-2px); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(30px); opacity: 0; }
+}
+@keyframes phx-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
